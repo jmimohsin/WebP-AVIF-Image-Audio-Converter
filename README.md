@@ -15,6 +15,7 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/webpavif-image-audio-conv/aljcnjafllpjgcjginmbbpjdofhkckbe">Chrome</a> ·
   <a href="https://microsoftedge.microsoft.com/addons/detail/webpavif-image-audio-c/jnfbceaeihailjbhplhjgghlicmldgmp">Microsoft Edge</a> ·
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/webp-avif-image-audio-convert">Firefox</a> ·
   <a href="https://github.com/jmimohsin/WebP-AVIF-Image-Audio-Converter">GitHub</a> ·
   <a href="https://coders-hub.com/extensions/image-audio-converter">Coders Hub</a>
 </p>
@@ -79,6 +80,7 @@ Explore more tools at [Coders Hub](https://coders-hub.com/).
 |---|---|
 | Google Chrome | Available |
 | Microsoft Edge | Available |
+| Firefox | Available |
 
 ## 🔒 Privacy & Security
 
