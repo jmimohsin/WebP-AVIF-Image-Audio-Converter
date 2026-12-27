@@ -53,9 +53,66 @@ function btn(label, fn) {
   return b;
 }
 
-async function convert(url, format) {
+async function downloadOriginal(url) {
+  const r = await send({ type: "download", url });
+  status(r?.ok ? "Download started." : "Could not download: " + (r?.error || "unknown error"));
+}
+
+async function openInTool(tool, url) {
+  const r = await send({ type: "open", tool, url });
+  if (!r?.ok) {
+    status(r?.error || "Could not open tool.");
+  }
+}
+
+async function rasterizeSvgInPopup(svgDataUrl, width, height, mime) {
+  const img = new Image();
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("SVG decoding timed out.")), 10000);
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error("Could not decode SVG."));
+    };
+    img.src = svgDataUrl;
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas context unavailable.");
+  if (mime === "image/jpeg") {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
+  }
+  ctx.drawImage(img, 0, 0, width, height);
+  return canvas.toDataURL(mime, 0.92);
+}
+
+async function convertImage(url, format, width, height, allowToolRedirect = true) {
+  const r = await send({ type: "convert", url, format, width, height, allowToolRedirect });
+  if (r?.ok) return r;
+  if (r?.needsDomRaster) {
+    try {
+      const dataUrl = await rasterizeSvgInPopup(r.svgDataUrl, r.width, r.height, r.mime);
+      return await send({ type: "saveDataUrl", dataUrl, filename: r.filename });
+    } catch (e) {
+      return { ok: false, error: String(e.message || e) };
+    }
+  }
+  return r;
+}
+
+async function convert(url, format, width, height) {
   status("Converting to " + format.toUpperCase() + "…");
-  const r = await send({ type: "convert", url, format });
+  const r = await convertImage(url, format, width, height, true);
+  if (r?.ok && r.redirectedToTool === "heic") {
+    status("Opened HEIC image in Coders Hub HEIC Converter.");
+    return;
+  }
   status(r?.ok ? "Saved as " + format.toUpperCase() : "Could not convert: " + (r?.error || "unknown error"));
 }
 
@@ -83,14 +140,25 @@ function renderImages() {
     meta.append(badge, dim);
     const row = document.createElement("div");
     row.className = "row";
-    row.append(btn("PNG", () => convert(i.url, "png")), btn("JPG", () => convert(i.url, "jpg")), btn("WebP", () => convert(i.url, "webp")));
-    row.append(btn("Original", () => send({ type: "download", url: i.url })));
+    if (i.format === "heic" || i.format === "heif") {
+      row.append(
+        btn("HEIC→JPG", () => openInTool("heic", i.url)),
+        btn("Original", () => downloadOriginal(i.url)),
+      );
+    } else {
+      row.append(
+        btn("PNG", () => convert(i.url, "png", i.w, i.h)),
+        btn("JPG", () => convert(i.url, "jpg", i.w, i.h)),
+        btn("WebP", () => convert(i.url, "webp", i.w, i.h)),
+      );
+      row.append(btn("Original", () => downloadOriginal(i.url)));
+    }
     const tools = document.createElement("div");
     tools.className = "row";
     tools.append(
-      btn("Compress", () => send({ type: "open", tool: "compress", url: i.url })),
-      btn("OCR", () => send({ type: "open", tool: "ocr", url: i.url })),
-      btn("Watermark", () => send({ type: "open", tool: "watermark", url: i.url })),
+      btn("Compress", () => openInTool("compress", i.url)),
+      btn("OCR", () => openInTool("ocr", i.url)),
+      btn("Watermark", () => openInTool("watermark", i.url)),
     );
     li.append(img, meta, row, tools);
     list.append(li);
@@ -115,9 +183,9 @@ function renderAudio() {
     const row = document.createElement("div");
     row.className = "row";
     row.append(
-      btn("Download", () => send({ type: "download", url })),
-      btn("Trim in Coders Hub", () => send({ type: "open", tool: "trim", url })),
-      btn("Convert in Coders Hub", () => send({ type: "open", tool: "aconvert", url })),
+      btn("Download", () => downloadOriginal(url)),
+      btn("Trim in Coders Hub", () => openInTool("trim", url)),
+      btn("Convert in Coders Hub", () => openInTool("aconvert", url)),
     );
     li.append(name, row);
     list.append(li);
@@ -126,12 +194,49 @@ function renderAudio() {
 }
 
 async function bulk(format) {
-  const items = shown().filter((i) => i.format !== "svg");
-  for (let n = 0; n < items.length; n++) {
-    status("Saving " + (n + 1) + " of " + items.length + "…");
-    await send({ type: "convert", url: items[n].url, format });
+  const items = shown();
+  if (!items.length) {
+    status("Nothing to save");
+    return;
   }
-  status(items.length ? "Saved " + items.length + " images as " + format.toUpperCase() : "Nothing to save");
+  const pngBtn = $("allPng");
+  const jpgBtn = $("allJpg");
+  pngBtn.disabled = jpgBtn.disabled = true;
+  try {
+    let saved = 0;
+    let failed = 0;
+    let heicSkipped = 0;
+    let firstError = "";
+    for (let n = 0; n < items.length; n++) {
+      status("Saving " + (n + 1) + " of " + items.length + "…");
+      const r = await convertImage(items[n].url, format, items[n].w, items[n].h, false);
+      if (r?.ok) {
+        saved++;
+      } else if (r?.isHeic) {
+        heicSkipped++;
+      } else {
+        failed++;
+        if (!firstError) firstError = r?.error || "conversion failed";
+      }
+    }
+    const fmt = format.toUpperCase();
+    const heicNote = heicSkipped
+      ? `, skipped ${heicSkipped} HEIC (use HEIC→JPG button)`
+      : "";
+    if (failed === 0 && heicSkipped === 0) {
+      status(`Saved ${saved} image${saved === 1 ? "" : "s"} as ${fmt}`);
+    } else if (failed === 0 && saved === 0) {
+      status(`Skipped ${heicSkipped} HEIC (use HEIC→JPG button)`);
+    } else if (failed === 0) {
+      status(`Saved ${saved} image${saved === 1 ? "" : "s"} as ${fmt}${heicNote}`);
+    } else if (saved === 0) {
+      status(`Failed to save ${failed} image${failed === 1 ? "" : "s"} as ${fmt} (${firstError})${heicNote}`);
+    } else {
+      status(`Saved ${saved}, failed ${failed} as ${fmt} (${firstError})${heicNote}`);
+    }
+  } finally {
+    pngBtn.disabled = jpgBtn.disabled = false;
+  }
 }
 
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
@@ -153,10 +258,17 @@ $("allJpg").addEventListener("click", () => bulk("jpg"));
 
 (async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id || !tab.url || !/^https?:/i.test(tab.url)) {
+    status("This page can't be scanned (browser pages and the web store are protected).");
+    renderImages();
+    renderAudio();
+    return;
+  }
   try {
     const [res] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: scanPage });
-    images = res.result.images.map((i) => ({ ...i, format: formatOf(i.url) }));
-    audio = res.result.audio;
+    if (!res?.result) throw new Error("No scan result");
+    images = (res.result.images || []).map((i) => ({ ...i, format: formatOf(i.url) }));
+    audio = res.result.audio || [];
   } catch {
     status("This page can't be scanned (browser pages and the web store are protected).");
   }
