@@ -2,7 +2,17 @@
 
 Save a WebP or AVIF image as PNG or JPG, convert several images at once, or send a clip to the audio trimmer.
 
-**Install** &nbsp; [Chrome Web Store](https://chromewebstore.google.com/detail/webpavif-image-audio-conv/aljcnjafllpjgcjginmbbpjdofhkckbe) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/webpavif-image-audio-c/jnfbceaeihailjbhplhjgghlicmldgmp) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/webp-avif-image-audio-convert) · [Coders Hub guide](https://coders-hub.com/extensions/image-audio-converter)
+## Install WebP/AVIF Image & Audio Converter
+
+Choose your browser to open its official store and confirm the installation.
+
+| **[Add to Chrome](https://chromewebstore.google.com/detail/webpavif-image-audio-conv/aljcnjafllpjgcjginmbbpjdofhkckbe)** | **[Get for Edge](https://microsoftedge.microsoft.com/addons/detail/webpavif-image-audio-c/jnfbceaeihailjbhplhjgghlicmldgmp)** | **[Add to Firefox](https://addons.mozilla.org/en-US/firefox/addon/webp-avif-image-audio-convert)** |
+| :---: | :---: | :---: |
+| Chrome Web Store | Microsoft Edge Add-ons | Firefox Add-ons |
+
+**Try it now.** Pin the extension to your toolbar for quick access. Open a page with images, choose **Images** and try saving one thumbnail as **PNG**.
+
+[View the extension guide on Coders Hub](https://coders-hub.com/extensions/image-audio-converter)
 
 ![Four landscape thumbnails with image formats, dimensions and conversion controls](assets/chrome-store/screenshot-1280x800.png)
 
@@ -35,12 +45,16 @@ Opening the popup uses `activeTab` and `scripting` to find media on the current 
 
 ## Development
 
-The popup UI lives in [popup.html](popup.html) and [popup.js](popup.js). [background.js](background.js) handles the context menu, downloads and tool actions. To test locally, load the folder containing `manifest.json` as an unpacked extension in Chrome. Try a page with one WebP and one AVIF, filter to AVIF and verify that the batch action saves only the AVIF as a PNG.
+The popup UI lives in `popup.html` and `popup.js`. `background.js` handles the context menu, downloads and tool actions. To test locally, load the folder containing `manifest.json` as an unpacked extension in Chrome. Try a page with one WebP and one AVIF, filter to AVIF and verify that the batch action saves only the AVIF as a PNG.
 
-## Store artwork
+[Store artwork](./assets/chrome-store) includes the screenshot and promotional tile. The screenshot uses sample data.
 
-[Popup screenshot · 1280 × 800](assets/chrome-store/screenshot-1280x800.png) · [Promotional tile · 440 × 280](assets/chrome-store/promo-440x280.png)
+## Support the extension
 
-The screenshot shows the extension popup rendered with sample data on an illustrative page.
+If this extension saves you time, a star on GitHub or a review in your browser’s store helps others find it.
 
-[Report an issue](https://github.com/jmimohsin/WebP-AVIF-Image-Audio-Converter/issues) · [Support Coders Hub](https://coders-hub.com/support)
+**[☕ Buy me a coffee](https://buymeacoffee.com/coders_hub)** · [Report an issue](https://github.com/jmimohsin/WebP-AVIF-Image-Audio-Converter/issues) · [Support Coders Hub](https://coders-hub.com/support)
+
+---
+
+Built with ❤️ by [Coders Hub](https://coders-hub.com/)
