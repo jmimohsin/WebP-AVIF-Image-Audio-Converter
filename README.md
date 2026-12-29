@@ -1,115 +1,46 @@
 # WebP/AVIF Image & Audio Converter
 
-<p align="center">
-  <img src="icon.png" alt="API Inspector" width="128" height="128">
-</p>
+Save a WebP or AVIF image as PNG or JPG, convert several images at once, or send a clip to the audio trimmer.
 
-<p align="center">
-  <strong>Download and convert WebP, AVIF images & audio files.</strong>
-</p>
+**Install** &nbsp; [Chrome Web Store](https://chromewebstore.google.com/detail/webpavif-image-audio-conv/aljcnjafllpjgcjginmbbpjdofhkckbe) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/webpavif-image-audio-c/jnfbceaeihailjbhplhjgghlicmldgmp) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/webp-avif-image-audio-convert) · [Coders Hub guide](https://coders-hub.com/extensions/image-audio-converter)
 
-<p align="center">
-  A lightweight browser extension by <a href="https://coders-hub.com">Coders Hub</a>. To detect, download, and convert images and audio files directly from any webpage..
-</p>
+![Four landscape thumbnails with image formats, dimensions and conversion controls](assets/chrome-store/screenshot-1280x800.png)
 
-<p align="center">
-  <a href="https://chromewebstore.google.com/detail/webpavif-image-audio-conv/aljcnjafllpjgcjginmbbpjdofhkckbe">Chrome</a> ·
-  <a href="https://microsoftedge.microsoft.com/addons/detail/webpavif-image-audio-c/jnfbceaeihailjbhplhjgghlicmldgmp">Microsoft Edge</a> ·
-  <a href="https://addons.mozilla.org/en-US/firefox/addon/webp-avif-image-audio-convert">Firefox</a> ·
-  <a href="https://github.com/jmimohsin/WebP-AVIF-Image-Audio-Converter">GitHub</a> ·
-  <a href="https://coders-hub.com/extensions/image-audio-converter">Coders Hub</a>
-</p>
+## Save a batch of images
 
----
+1. Open the page and scroll until the pictures you want have loaded. Open the extension and select **Images**.
+2. Choose **WebP** or **AVIF** to narrow the gallery. Check the pixel dimensions under the thumbnail.
+3. Choose **PNG** on a single card to preserve transparency, or **JPG** for a photo that needs no transparency. **Original** keeps the source format.
+4. For a batch, check the filter first. **Save shown as PNG** and **Save shown as JPG** apply to the displayed selection.
 
-WebP/AVIF Image & Audio Converter makes it easy to work with modern image formats and audio media while browsing. Find images and audio files on any website, download supported media, convert images into popular formats, and open files directly in free Coders Hub online tools.
+## Choose a workflow
 
-### 🖼️ Image Detection & Download
-- Automatically find images on the current webpage.
-- Detect WebP, AVIF, SVG, and other large images.
-- Download images in PNG or JPG format.
-- Convert modern image formats into widely supported formats.
-- Quickly access image actions through the right-click context menu.
+| Goal | Action |
+| --- | --- |
+| Save one image while browsing | Right-click the image and choose a conversion action. |
+| Reduce file size | Choose **Compress** to open [Image Compressor](https://coders-hub.com/tools/images/image-compressor). |
+| Read text in an image | Choose **OCR** to open [Image to Text](https://coders-hub.com/tools/images/image-to-text). |
+| Keep an audio clip | Open **Audio** and choose **Download** to save the original. |
+| Cut or convert audio | Choose **Trim in Coders Hub** or **Convert in Coders Hub** to open the [trimmer](https://coders-hub.com/tools/video/audio-trimmer-cutter) or [converter](https://coders-hub.com/tools/video/audio-converter). |
 
-### 🎵 Audio Detection & Download
-- Detect audio media available on the current webpage.
-- Download detected audio files.
-- Access audio actions directly through the right-click context menu.
-- Open audio files in online audio tools for trimming and conversion.
+## When a file is missing
 
-### 🖱️ Quick Context Menu Actions
+- **Empty audio list** — Start playback and reopen the popup. Some players stream segments without exposing a single audio file.
+- **Missing picture** — Load the full-size image and scan again. Browser settings pages and extension stores restrict page access.
+- **Failed conversion** — Try **Original**. A site can block access to a resource, and format support depends on the browser. Use media you have permission to save.
 
-Right-click on an image or audio file to access useful actions without opening the extension popup.
+## Permissions and privacy
 
-**Image actions:**
-- Save as PNG
-- Save as JPG
-- Save as WebP
+Opening the popup uses `activeTab` and `scripting` to find media on the current page. `contextMenus` adds right-click actions and `downloads` saves the files you choose. Fetching an original can contact its host. Choosing a Coders Hub tool opens a new tab for that workflow.
 
-**Audio actions:**
-- Download audio
-- Trim audio
-- Convert audio
+## Development
 
-### 🛠️ Coders Hub Integration
+The popup UI lives in [popup.html](popup.html) and [popup.js](popup.js). [background.js](background.js) handles the context menu, downloads and tool actions. To test locally, load the folder containing `manifest.json` as an unpacked extension in Chrome. Try a page with one WebP and one AVIF, filter to AVIF and verify that the batch action saves only the AVIF as a PNG.
 
-Open selected media directly in free Coders Hub online tools.
+## Store artwork
 
-Available tools include:
-- [Image Compressor](https://coders-hub.com/tools/images/image-compressor)
-- [Image OCR](https://coders-hub.com/tools/images/image-to-text)
-- [Watermark Remover](https://coders-hub.com/tools/images/watermark-remover)
-- [Audio Trimmer](https://coders-hub.com/tools/video/audio-trimmer-cutter)
-- [Audio Converter](https://coders-hub.com/tools/video/audio-converter)
+[Popup screenshot · 1280 × 800](assets/chrome-store/screenshot-1280x800.png) · [Promotional tile · 440 × 280](assets/chrome-store/promo-440x280.png)
 
-Explore more tools at [Coders Hub](https://coders-hub.com/).
+The screenshot shows the extension popup rendered with sample data on an illustrative page.
 
-## 🚀 How to Use
-
-1. Install the extension from the Chrome Web Store or Microsoft Edge Add-ons.
-2. Open any webpage containing images or audio.
-3. Click the extension icon to discover available media.
-4. Select an image or audio file.
-5. Download, convert, or open it in a suitable Coders Hub online tool.
-
-**Quick alternative:** Right-click directly on an image or audio file to access available actions instantly.
-
-## 🌐 Browser Compatibility
-
-| Browser | Availability |
-|---|---|
-| Google Chrome | Available |
-| Microsoft Edge | Available |
-| Firefox | Available |
-
-## 🔒 Privacy & Security
-
-Your privacy matters.
-
-- No account or registration required.
-- Does not collect browsing history.
-- Does not track your browsing activity.
-- Does not collect or use personal data.
-- Processes media only when you open the extension or explicitly choose an action.
-
-The extension is designed to work on demand, giving you control over when media detection and processing take place.
-
-## 📩 Support the Project
-
-If WebP/AVIF Image & Audio Converter is useful to you:
-
-- ⭐ Star the repository
-- 🍴 Fork the project
-- 🐛 Report bugs
-- 💡 Suggest improvements
-- 🤝 Contribute code
-
-You can also support Coders Hub:
-
-[Support Coders Hub](https://coders-hub.com/support)
-
----
-
-<p align="center">
-  Built with ❤️ by <a href="https://coders-hub.com">Coders Hub</a>
-</p>
+[Report an issue](https://github.com/jmimohsin/WebP-AVIF-Image-Audio-Converter/issues) · [Support Coders Hub](https://coders-hub.com/support)
